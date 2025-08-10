@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面接応援AI🌸つくばたん Ver.2.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #FFB6C1; /* ライトピンク */
+            --secondary-color: #FFDEE9; /* さらに薄いピンク */
+            --accent-color: #f88379; /* コーラルピンク */
+            --text-color: #555;
+            --bg-color: #FFF8FA;
+            --info-color: #87CEEB; /* スカイブルー */
+        }
+
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.8;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            border: 5px solid var(--secondary-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before, .container::after {
+            content: '🌸';
+            position: absolute;
+            font-size: 2.5em;
+            opacity: 0.3;
+            animation: spin 20s linear infinite;
+        }
+        .container::before { top: 10px; right: 20px; }
+        .container::after { bottom: 10px; left: 20px; animation-delay: -10s; }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2.2em;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .tsukubatan-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background-color: var(--secondary-color);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tsukubatan-avatar {
+            font-size: 3.5em;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+        
+        .tsukubatan-speech {
+            flex-grow: 1;
+            font-size: 1em;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .mode-selection button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 12px;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 1.3em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px var(--primary-color);
+        }
+
+        .mode-selection button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(248, 131, 121, 0.5);
+        }
+        
+        .mode-selection button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px var(--primary-color);
+        }
+
+        .question-card {
+            background: #fff;
+            padding: 25px;
+            border: 2px solid var(--primary-color);
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .question-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .question-title::before {
+            content: 'Q.';
+            font-size: 1.5em;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        details {
+            margin-top: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--secondary-color);
+            overflow: hidden;
+            background: #fff;
+        }
+
+        summary {
+            padding: 15px 20px;
+            background-color: var(--secondary-color);
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.2s;
+        }
+
+        summary:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .answer-content {
+            padding: 20px;
+            border-top: 1px solid var(--secondary-color);
+        }
+        
+        .answer-content strong {
+            color: var(--accent-color);
+        }
+        
+        .answer-content .kaisetsu-point {
+            background: #FFFBEA;
+            border-left: 4px solid #FDB813;
+            padding: 10px 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+
+        .navigation, .random-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+        }
+
+        .nav-button, .back-button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--info-color);
+            color: white;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 3px #5f9ea0;
+        }
+        
+        .nav-button:hover, .back-button:hover {
+            background-color: #64b5f6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px #5f9ea0;
+        }
+
+        .nav-button:active, .back-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px #5f9ea0;
+        }
+        
+        .nav-button:disabled {
+            background-color: #ccc;
+            box-shadow: 0 3px #999;
+            cursor: not-allowed;
+        }
+        
+        #random-question-display-area {
+            min-height: 200px;
+        }
+
+        .counter {
+            text-align: center;
+            font-size: 1.1em;
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>面接応援AI🌸つくばたん v2.0</h1>
+        </div>
+        
+        <div class="tsukubatan-area">
+            <div class="tsukubatan-avatar">🤖</div>
+            <div class="tsukubatan-speech" id="tsukubatan-text">
+                こんにちは！日大理工応用化学科のキミ！筑波大学院の面接、もっとパワーアップして応援するね！練習したいモードを選んでね！
+            </div>
+        </div>
+
+        <!-- 初期画面：モード選択 -->
+        <div id="home-screen" class="screen active">
+            <div class="mode-selection">
+                <button onclick="startTeibanMode()">⭐ 超重要！定番質問TOP10</button>
+                <button onclick="startRandomMode()">🎲 全解答付き！ランダム質問30連発！</button>
+            </div>
+        </div>
+
+        <!-- 定番質問モード画面 -->
+        <div id="teiban-screen" class="screen">
+            <div id="teiban-question-area">
+                <!-- JSでコンテンツを挿入 -->
+            </div>
+            <div class="navigation">
+                <button id="prev-btn" class="nav-button" onclick="changeTeibanQuestion(-1)">＜ 前へ</button>
+                <div class="counter" id="teiban-counter"></div>
+                <button id="next-btn" class="nav-button" onclick="changeTeibanQuestion(1)">次へ ＞</button>
+            </div>
+             <button class="back-button" onclick="goHome()" style="width:100%; margin-top: 15px;">🏠 モード選択へ</button>
+        </div>
+
+        <!-- ランダム質問モード画面 -->
+        <div id="random-screen" class="screen">
+            <div id="random-question-display-area">
+                <div class="question-card" style="text-align:center; font-size: 1.3em; color: var(--accent-color); font-weight:700;">
+                さあ、心の準備はいい？<br>「次の質問へ」ボタンを押してね！
+                </div>
+            </div>
+            <div class="random-nav">
+                 <button class="back-button" onclick="goHome()">🏠 モード選択へ</button>
+                 <div class="counter" id="random-counter"></div>
+                 <button id="next-random-btn" class="nav-button" onclick="showRandomQuestion()">次の質問へ！ 🎲</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // データ部分
+        const teibanQuestions = [
+            // ... (Q1-Q5 は前回の内容を流用)
+            {
+                question: "まず、自己紹介と志望動機をお願いします。",
+                answer: `「はい。日本大学理工学部応用化学科から参りました、〇〇 〇〇と申します。学部では、有機合成化学の研究室に所属し、新規機能性材料の合成と物性評価を学んでまいりました。研究を進める中で、膨大な実験データを前に、より効率的に有望な分子構造を予測・設計できないかと考えるようになりました。特に、マテリアルズ・インフォマティクスという分野に強い関心を持ち、化学の専門知識と情報科学を融合させることで、材料開発のプロセスを革新できると確信しております。貴学の〇〇先生がご専門とされている『機械学習を用いた物性予測』は、まさに私が目指す研究そのものであり、ぜひ先生のご指導のもとで新しい化学研究に挑戦したいと考え、志望いたしました。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>この質問が一番大事！「化学(過去)→情報(未来)への自然な繋がり」「具体的な研究室や先生の名前を挙げる熱意」「大学院で何をしたいかという明確な目標」の３点セットを、自分の言葉でハキハキと伝えよう！</div>"
+            },
+            {
+                question: "なぜ、他の大学ではなく筑波大学なのですか？",
+                answer: `「はい。理由は二つございます。第一に、私が最も興味を持つマテリアルズ・インフォマティクスの分野で、〇〇先生や△△先生といった第一線の研究者が在籍されている点です。先生方の論文を拝読し、特に〇〇という研究内容に感銘を受けました。第二に、貴学が学際的な研究を推進されている点です。私のように化学という異分野からの挑戦者でも、情報科学の基礎から応用まで体系的に学べるカリキュラムが整備されており、多様な視点を取り入れながら研究できる環境は、私の目標達成に不可欠だと考えました。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>「あなたじゃなきゃダメなんです！」と伝えるのがコツ！「人（魅力的な先生）」と「環境（学際性、カリキュラム）」の２つの側面から、具体的に褒めよう。ちゃんと大学を調べてきた熱意が伝わるよ！</div>"
+            },
+            {
+                question: "学部で学んだ化学の知識は、大学院の研究でどう活かせますか？",
+                answer: `「はい。学部で培った化学の専門知識、特に『ドメイン知識』が私の最大の強みになると考えております。例えば、機械学習で新しい材料を予測する際、ただデータを入力するだけでは意味のある結果は得られません。どの物性値を説明変数として使うべきか、予測結果が化学的に妥当なものなのかを判断するには、化学構造や分子間相互作用に関する深い理解が不可欠です。私はこの『化学の勘所』を活かして、より精度の高いモデルの構築に貢献できると確信しております。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>専門が違うことは弱点じゃなくて「武器」！「ドメイン知識」というキーワードを使って、情報系の人だけでは気づけない化学的な視点を提供できる価値をアピールしよう。</div>"
+            },
+            {
+                question: "大学院での研究計画について、具体的に教えてください。",
+                answer: `「はい。私は、深層学習を用いて、特定の機能を持つ有機化合物の構造を自動で生成する研究に取り組みたいと考えております。具体的には、GAN（敵対的生成ネットワーク）などの技術を応用し、目標物性値を満たす新しい分子構造をコンピューター上で生成するモデルの構築を目指します。もちろん、情報科学の知識はまだ十分ではありませんので、入学後はまず、プログラミングや機械学習の基礎科目を真摯に学び、〇〇先生にご指導いただきながら、研究テーマをより具体化していきたいと考えております。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>やる気と将来性を見せる質問！やりたいことを具体的に語りつつ、「まずは基礎から学びたい」という謙虚な姿勢も忘れずに。学部での課題（時間がかかる等）を大学院の研究で解決する、というストーリーが綺麗だよ。</div>"
+            },
+            {
+                question: "これまでにプログラミングの経験はありますか？",
+                answer: `（経験が少ない場合）「正直に申しますと、本格的な経験はまだございません。しかし、その必要性は強く認識しており、現在、Pythonの入門書やオンライン教材を使って独学で勉強を進めているところです。入学後は、誰よりも早くキャッチアップする覚悟でおります。特に、化学の知識を活かすためにはPythonの習得が不可欠だと考えておりますので、学習意欲は非常に高いです。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>正直さが大事！でも、やる気を見せるのがもっと大事！嘘はつかず、経験がなくても「今、自主的に何をしているか」を具体的に伝えよう。「キャッチアップする覚悟です」など、前向きな言葉で締めくくろう！</div>"
+            },
+            {
+                question: "卒業研究の概要と、そこから学んだことを教えてください。",
+                answer: `「はい。〇〇という機能性材料の新規合成法の開発に取り組んでいます。具体的には、〇〇という反応を用いて、従来法よりも高収率かつ環境負荷の低い合成ルートの確立を目指しています。この研究を通じて、仮説を立て(Plan)、実験し(Do)、結果を考察し(Check)、次の実験計画に繋げる(Action)というPDCAサイクルを主体的に回すことの重要性を学びました。失敗も多いですが、粘り強く条件検討を重ねる力が身についたと感じています。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>研究内容だけでなく、研究プロセスから得た「スキル」や「学び」を語ることが重要！PDCAサイクル、試行錯誤、粘り強さといったキーワードは、分野を問わず研究者に求められる資質として高く評価されるよ。</div>"
+            },
+            {
+                question: "あなたの長所と短所を教えてください。",
+                answer: `「私の長所は、一度興味を持つと深く掘り下げる探究心です。化学の実験でも、なぜこの反応が起きたのかを納得できるまで論文を読み込み、考察を重ねてきました。この探究心は、新しい情報科学の分野でも必ず活かせると考えています。一方で短所は、一つのことに集中しすぎると視野が狭くなることがある点です。そのため、貴学のような学際的な環境で多様な価値観に触れ、より広い視点を養いたいと考えております。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>長所は研究への適性と結びつけ、短所は大学院で改善したいという意欲に繋げると、一貫性のある自己PRになるよ。「短所を自覚し、改善しようとしている」姿勢が好印象！</div>"
+            },
+            {
+                question: "大学院修了後のキャリアプランについて教えてください。",
+                answer: `「修士課程修了後は、化学メーカーや製薬会社の研究開発職に就きたいと考えております。そこで、学部で学んだ化学の知識と、貴学で身につける情報科学のスキルを融合させ、マテリアルズ・インフォマティクスやケモインフォマティクスの専門家として、新しい材料や医薬品の開発に貢献したいです。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>大学院での学びが、将来の目標にどう直結しているかを明確に示そう。「化学×情報」という自分の専門性をどう活かしたいか、具体的な職種や業界名を挙げて話せると、ビジョンが明確で頼もしく見えるよ。</div>"
+            },
+            {
+                question: "研究が行き詰まった時、どのように対処しますか？",
+                answer: `「まず、一度立ち止まって問題点を整理し、関連する論文や専門書を改めて読み直して、解決の糸口がないか探します。それでも解決しない場合は、現状と自分の考えをまとめた上で、指導教員の先生や研究室の先輩方に相談し、アドバイスをいただきます。一人で抱え込まず、客観的な意見を取り入れることが重要だと考えています。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>問題解決能力とコミュニケーション能力（報・連・相）をアピールするチャンス！「自分で考える力」と「周りに助けを求める力」の両方を持っていることを示そう。研究はチームプレーでもあるからね！</div>"
+            },
+            {
+                question: "最後に何か質問はありますか？（逆質問）",
+                answer: `「はい、一つ質問させてください。私のように化学など異分野から進学した学生の方は、研究室に本格的に参加する前に、特にどのような知識やスキルを重点的に勉強されていますでしょうか。入学までの期間で、より効果的な準備を進めたく、お伺いできれば幸いです。」`,
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>「特にありません」は絶対にNG！やる気と熱意を示す絶好の機会だよ。給料や休日のような条件面の質問ではなく、研究や学習に関する前向きな質問を用意しておこう。この例のように「入学前から準備したい」という姿勢は満点の答え！</div>"
+            }
+        ];
+        
+        const randomQuestions = [
+            {
+                question: "チームで何かを成し遂げた経験はありますか？",
+                answer: "「はい。学園祭で、研究室の展示企画のリーダーを務めました。私は、メンバーの意見をまとめ、作業のスケジュール管理を担当しました。意見が対立することもありましたが、それぞれの長所を活かせるよう役割分担を工夫し、結果として来場者から高い評価をいただくことができました。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>研究室生活に不可欠な「協調性」を見てるよ。具体的なエピソードの中で、自分の「役割」と「貢献」を明確に伝えよう。</div>"
+            },
+            {
+                question: "英語の論文を読むことに抵抗はありますか？",
+                answer: "「卒業研究で日常的に英語論文を読んでおり、抵抗はありません。初めは時間がかかりましたが、専門用語さえ押さえれば内容は理解できるとわかりました。今後は、より速く正確に読解できるよう、継続して学習していきたいです。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>大学院では英語論文が必須！「できます」と自信を持って答えよう。もし苦手意識があっても「克服しようと努力している」という前向きな姿勢を見せることが大事だよ。</div>"
+            },
+            {
+                question: "数学や統計学の知識はどの程度ありますか？",
+                answer: "「学部で履修した物理化学や量子化学の授業で、微分積分や線形代数の基礎は学びました。情報科学の研究には、これらに加えて統計学の知識が不可欠だと認識しており、現在は入門書を読んで自主的に学習を進めています。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>情報科学の根幹！正直にレベルを伝えつつ、「必要性を理解し、自主的に学んでいる」姿勢をアピールするのが超重要！具体的な科目名や学習中の本を挙げると信憑性が増すよ。</div>"
+            },
+            {
+                question: "なぜ学部と同じ大学の大学院に進学しなかったのですか？",
+                answer: "「学部では化学の基礎を固めることができ、大変感謝しております。その上で、私が次に挑戦したいマテリアルズ・インフォマティクスという分野において、貴学の〇〇先生の研究室が国内トップレベルの実績をお持ちであり、ここで学ぶことが自分の成長に不可欠だと強く考えたため、外部からの挑戦を決意いたしました。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>今の大学を下げずに、筑波大学院の魅力を熱く語るのが正解！「より高いレベルを求めてきた」というポジティブな理由を伝えよう。</div>"
+            },
+            {
+                question: "ストレス解消法は何ですか？",
+                answer: "「研究に集中した後は、ジムで体を動かしてリフレッシュしています。頭と体を切り替えることで、また新たな気持ちで研究に取り組むことができます。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>研究生活は大変なことも多いから、自己管理能力を見てるよ。心身の健康を保てる、健全な方法を答えよう。</div>"
+            },
+            {
+                question: "指導教員と意見が対立したら、どうしますか？",
+                answer: "「まずは、先生がなぜそのようにお考えになったのか、その背景や意図を深く理解するよう努めます。その上で、自分の意見の根拠となるデータや論文を示し、改めて論理的に説明します。最終的には、先生の豊富なご経験からのアドバイスを尊重しつつ、議論を通じてより良い結論を導き出したいです。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>柔軟性と論理的思考力のアピール！感情的にならず、敬意を払いながらも、自分の考えをしっかり伝える姿勢が大事だよ。</div>"
+            },
+            {
+                question: "最近気になった科学技術系のニュースは何ですか？",
+                answer: "「製薬会社がAIを用いて新薬候補物質の探索期間を大幅に短縮したというニュースに感銘を受けました。まさに私が大学院で学びたい情報科学と化学の融合が、実際に社会の課題解決に貢献している素晴らしい例だと感じ、研究への意欲がより一層高まりました。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>アンテナの高さと興味の方向性を示すチャンス！自分の志望分野に関連するニュースを選び、「自分はどう感じたか」「どう活かしたいか」まで語れると最高！</div>"
+            },
+            {
+                question: "研究者として、自分に足りないと思うことは何ですか？",
+                answer: "「情報科学の専門知識と、それを実装するプログラミングスキルが絶対的に不足していると感じています。化学のドメイン知識という強みはありますが、それを活かすための『手段』を、貴学で一から真摯に学び、一日も早く身につけたいと考えております。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>謙虚さと客観的な自己分析能力を見せる質問。自分の課題を明確に認識し、それを大学院でどう克服したいかを述べると、学習意欲の高さが伝わるよ。</div>"
+            },
+            {
+                question: "体力には自信がありますか？",
+                answer: "「はい、あります。学部時代も、長時間の実験やレポート作成をこなしてきましたし、定期的に運動もしているので、大学院でのハードな研究生活にも十分対応できる自信があります。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>研究は体力勝負な一面も。不安な印象を与えないよう、ハキハキと「はい、あります」と答えよう。具体的なエピソードを添えると説得力が増すよ。</div>"
+            },
+            {
+                question: "あなたの人生における目標は何ですか？",
+                answer: "「私の目標は、自分の専門性を活かして、世の中の課題を解決できる研究者になることです。特に、化学と情報科学の架け橋となり、環境問題や医療分野に貢献できるような新しい材料や技術を生み出したいと考えています。」",
+                comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>大きな視点での人間性や志の高さを見る質問。大学院での研究が、自分の大きな目標の一部であることを示すと、深みのある人物像を印象付けられるよ。</div>"
+            },
+            { question: "周りの人からはどんな人だと言われますか？", answer: "「『探究心が強い』や『真面目』とよく言われます。一度気になったことは、とことん調べないと気が済まない性格です。この性格を研究に活かしていきたいです。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>客観的な自己評価を伝えることで、人柄をアピール。研究者向きの性格（探究心、粘り強さ、誠実さなど）に繋がるエピソードを話そう。</div>" },
+            { question: "失敗から学んだ経験を教えてください。", answer: "「学部時代の実験で、試薬の量を間違えてしまい、一日の作業を無駄にしてしまったことがあります。この失敗から、準備段階での確認作業の重要性と、常にダブルチェックする習慣を学びました。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>失敗を隠すのではなく、そこから何を学び、どう成長したかを語ることが大事。素直さと成長意欲を見せよう。</div>" },
+            { question: "当研究科（研究室）の強みと弱みは何だと思いますか？", answer: "「強みは、〇〇先生を筆頭にマテリアルズ・インフォマティクス分野で世界的な研究成果を上げていらっしゃる点と、学際的な環境です。弱みというよりは、もし可能であればですが、私のような異分野の学生向けに、プログラミングの補習授業などがあると、よりスムーズに研究に入れるかと感じました。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>よく調べていることをアピールするチャンス！弱みを指摘するのは難しいけど、「こうなったらもっと良い」という建設的な提案の形で話せると好印象だよ。</div>" },
+            { question: "地道で細かい作業は好きですか？", answer: "「はい、好きです。化学の実験では、精密な秤量やデータ整理など、地道で細かい作業の連続です。集中してコツコツと作業を積み重ねることは得意ですし、それが大きな結果に繋がることにやりがいを感じます。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>研究やプログラミングに必須の素養！「はい」と即答しよう。化学の実験という自分のバックグラウンドと結びつけて話すと、説得力が格段にアップするよ。</div>" },
+            { question: "大学院の授業についていける自信はありますか？", answer: "「はい、ついていく覚悟はできております。情報科学の専門科目は挑戦になりますが、入学までの期間に基礎を独学し、入学後は誰よりも熱心に授業に取り組む所存です。幸い、貴学にはTA制度なども充実していると伺っており、積極的に活用したいです。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>「自信」よりも「覚悟」と「具体的なアクション」を伝えよう。「自主学習する」「制度を活用する」という姿勢が、困難を乗り越える力があることを示すよ。</div>" },
+            { question: "入学までに、どんなスキルを身につけておきたいですか？", answer: "「第一にPythonの基礎文法と、NumPyやPandasといったデータ分析ライブラリの基本的な使い方をマスターしたいです。また、情報科学の基礎となる線形代数と確率統計の復習にも力を入れたいと考えています。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>計画性と学習意欲をアピール！具体的で的確なスキル名を挙げることで、「この学生は本気で準備しているな」と思ってもらえるよ。</div>" },
+            { question: "研究室の他の学生と、うまくやっていけそうですか？", answer: "「はい。学部でも研究室のメンバーと協力しながら実験を進めてきました。新しい環境では、まず自分から積極的にコミュニケーションを取り、専門分野が違う方々からも謙虚に学び、良好な関係を築いていきたいです。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>協調性は絶対に見られるポイント。「謙虚に学ぶ姿勢」と「自分から動く積極性」をアピールすれば、どこでもうまくやっていけそうだと感じてもらえるよ。</div>" },
+            { question: "なぜ博士課程ではなく、修士課程を志望するのですか？", answer: "「まずは修士の2年間で、情報科学の知識とスキルを徹底的に身につけ、化学と融合させた研究の基礎を固めたいと考えております。その上で、研究の面白さや自分の適性を改めて見極め、指導教員の先生と相談しながら、博士課程への進学も前向きに検討したいです。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>将来の可能性を否定せず、まずは修士課程でやるべきことを明確にしよう。「博士課程も選択肢にある」と含みを持たせることで、研究への高い意欲を示すことができるよ。</div>" },
+            { question: "あなたの研究者としての適性は何だと思いますか？", answer: "「『粘り強さ』です。学部時代の有機合成の実験では、目的物がなかなか得られず、何度も失敗を繰り返しました。しかし、そこで諦めずに条件を一つずつ変え、考察を重ねることで、最終的に目標を達成できました。この粘り強さは、どんな分野の研究でも不可欠な資質だと考えています。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>自分の性格と具体的なエピソードをセットで語ろう。「粘り強さ」「探究心」「論理的思考力」などが研究者向きの資質。化学の実験経験はエピソードの宝庫だよ！</div>" },
+            { question: "就職する場合、どのような業界・企業を考えていますか？", answer: "「化学メーカー、素材メーカー、製薬会社などを考えています。特に、研究開発部門において、マテリアルズ・インフォマティクスやDXを推進している企業に興味があります。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>キャリアプランの質問と似ているけど、より具体的に。自分の専門性が活かせる業界・職種を明確にすることで、目的意識の高さをアピールしよう。</div>" },
+            { question: "学生時代に最も力を入れたことは何ですか？", answer: "「卒業研究です。未知のテーマに対し、自分で仮説を立て、実験し、考察するという一連のプロセスに主体的に取り組んできました。特に、指導教員の先生や先輩と密に議論を交わし、研究を進めることの重要性を学びました。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>大学院入試なら、ガクチカは「卒業研究」と答えるのが王道。研究への姿勢や熱意をアピールする絶好の機会だよ。</div>" },
+            { question: "プレゼンテーションは得意ですか？", answer: "「はい、得意な方だと思います。研究室のゼミで定期的に発表する機会があり、どうすれば聞き手に分かりやすく伝えられるか、図やグラフの見せ方を常に工夫してきました。相手に伝える力も研究者として重要なスキルだと考えています。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>研究成果を発表する能力も重要。苦手でも「経験を積んで上達したい」という意欲を見せよう。具体的な工夫を話せると良いね。</div>" },
+            { question: "新しい環境に飛び込むのは好きですか？", answer: "「はい、好きです。今回、化学という慣れた分野から情報科学という新しい分野に挑戦すること自体、私にとって大きなチャレンジです。新しい環境で新しい知識を吸収することに、今はとてもワクワクしています。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>異分野への進学はまさに「新しい環境への飛び込み」。この質問はチャンス！自分の挑戦と結びつけて、ポジティブな意欲を伝えよう。</div>" },
+            { question: "あなたのモットーや座右の銘はありますか？", answer: "「私のモットーは『習うより慣れよ』です。特にプログラミングなど新しいスキルを学ぶ上では、まず自分で手を動かして試行錯誤することが上達への一番の近道だと考えています。臆せず挑戦する姿勢を大切にしたいです。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>あなたの人柄や価値観が伝わる質問。研究や学習に対する前向きな姿勢が示せるような言葉を選ぶと、好印象に繋がるよ。</div>" },
+            { question: "情報科学の分野で、特にどの技術に興味がありますか？", answer: "「機械学習、特に深層学習（ディープラーニング）に最も興味があります。特に、物質の構造から物性を予測するだけでなく、逆に望ましい物性から構造を生成する『逆設計』の技術に大きな可能性を感じています。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>志望分野の解像度をチェックされているよ。ただ「AI」と答えるのではなく、より具体的な技術名（深層学習、GAN、強化学習など）や応用例（逆設計など）を挙げられると、本気度が伝わる！</div>" },
+            { question: "あなたが尊敬する科学者は誰ですか？", answer: "「私が尊敬するのは、リチウムイオン電池の開発でノーベル化学賞を受賞された吉野彰先生です。一つの技術を粘り強く研究し続け、世界を変えるイノベーションを成し遂げた姿勢に感銘を受けました。私も先生のように、社会に貢献できる研究者を目指したいです。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>誰でもOKだけど、なぜ尊敬するのか、その人のどんな点を見習いたいのかを自分の言葉で語ることが大事。自分の目指す研究者像と重ねて話せるといいね。</div>" },
+            { question: "学部時代の成績について、自分でどう評価していますか？", answer: "「化学系の専門科目については、自分の興味と合致しており、常に高い評価をいただけるよう努力してまいりました。一方で、一部の教養科目で満足のいかない成績のものもありますが、この経験から、興味の幅を広げることの重要性も学びました。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>客観的に自己評価しよう。得意な科目は専門性と結びつけてアピールし、苦手な科目も反省や学びにつなげて話せば、マイナスイメージにはならないよ。</div>" },
+            { question: "筑波という街の印象はどうですか？", answer: "「研究学園都市として、最先端の研究機関が集まっている非常に知的な印象です。自然も豊かで、落ち着いて研究に集中できる素晴らしい環境だと感じており、ここで学生生活を送れることを楽しみにしております。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>アイスブレイク的な質問。ポジティブな印象を伝えよう。「研究に集中できそう」という点を絡めると、志望動機に繋がっていいね。</div>" },
+            { question: "研究以外で、大学院生活で楽しみなことはありますか？", answer: "「様々なバックグラウンドを持つ学友と交流できることを楽しみにしています。特に、情報科学を専門とする方々と議論することで、自分にはない視点や発想を学び、自身の視野を広げていきたいです。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>ここでも学習意欲や知的好奇心をアピールできるとGood！「人との交流から学びたい」という姿勢は、研究室での協調性にも繋がるよ。</div>" },
+            { question: "最後に、あなたの熱意をアピールしてください。", answer: "「本日は貴重なお時間をいただき、ありがとうございました。私は、学部時代に培った化学の知識という強固な土台を持っています。この強みを活かし、未経験である情報科学の分野に果敢に挑戦し、誰よりも早く知識を吸収して、必ずや貴学の研究に貢献できる人材になります。ぜひ、この挑戦の機会をいただけますよう、よろしくお願い申し上げます。」", comment: "<strong>💡 つくばたんの解説</strong><div class='kaisetsu-point'>最後のひと押し！これまでの話を凝縮し、「自分の強み」「挑戦する意欲」「研究への貢献」を力強く伝えよう。自信と感謝の気持ちを込めて、ハキハキと！</div>" }
+        ];
+
+        // スクリプト部分
+        let currentTeibanIndex = 0;
+        let remainingRandomQuestions = [];
+
+        const homeScreen = document.getElementById('home-screen');
+        const teibanScreen = document.getElementById('teiban-screen');
+        const randomScreen = document.getElementById('random-screen');
+        const tsukubatanText = document.getElementById('tsukubatan-text');
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goHome() {
+            switchScreen('home-screen');
+            tsukubatanText.innerHTML = "おつかれさま！すごい集中力だったね！しっかり準備して、自信を持って面接に挑もう！キミなら大丈夫！応援してるよ！ L(・o・)┘";
+        }
+
+        // 定番質問モード
+        function startTeibanMode() {
+            switchScreen('teiban-screen');
+            tsukubatanText.textContent = "定番質問は面接のキホン！解答と解説をじっくり読んで、自分の言葉で話せるように練習しよう！";
+            currentTeibanIndex = 0;
+            displayTeibanQuestion();
+        }
+
+        function displayTeibanQuestion() {
+            const q = teibanQuestions[currentTeibanIndex];
+            const area = document.getElementById('teiban-question-area');
+            area.innerHTML = `
+                <div class="question-card">
+                    <div class="question-title">${q.question}</div>
+                    <details>
+                        <summary>🤖 つくばたんの模範解答</summary>
+                        <div class="answer-content">${q.answer}</div>
+                    </details>
+                    <details>
+                        <summary>💡 つくばたんの解説</summary>
+                        <div class="answer-content">${q.comment}</div>
+                    </details>
+                </div>
+            `;
+            document.getElementById('teiban-counter').textContent = `${currentTeibanIndex + 1} / ${teibanQuestions.length}`;
+            updateTeibanNavButtons();
+        }
+
+        function changeTeibanQuestion(direction) {
+            currentTeibanIndex += direction;
+            displayTeibanQuestion();
+        }
+        
+        function updateTeibanNavButtons() {
+            document.getElementById('prev-btn').disabled = (currentTeibanIndex === 0);
+            document.getElementById('next-btn').disabled = (currentTeibanIndex === teibanQuestions.length - 1);
+        }
+
+        // ランダム質問モード
+        function startRandomMode() {
+            switchScreen('random-screen');
+            tsukubatanText.textContent = "ここからは実践練習！どんな質問が来ても落ち着いて答えられるように、頭の体操をしておこう！";
+            remainingRandomQuestions = [...randomQuestions];
+            document.getElementById('random-question-display-area').innerHTML = `
+                <div class="question-card" style="text-align:center; font-size: 1.3em; color: var(--accent-color); font-weight:700;">
+                さあ、心の準備はいい？<br>「次の質問へ」ボタンを押してね！
+                </div>`;
+            document.getElementById('random-counter').textContent = `${randomQuestions.length - remainingRandomQuestions.length} / ${randomQuestions.length}`;
+            document.getElementById('next-random-btn').textContent = '次の質問へ！ 🎲';
+            document.getElementById('next-random-btn').disabled = false;
+        }
+
+        function showRandomQuestion() {
+            if (remainingRandomQuestions.length === 0) {
+                document.getElementById('random-question-display-area').innerHTML = `
+                <div class="question-card" style="text-align:center; font-size: 1.3em; color: var(--accent-color); font-weight:700;">
+                全問クリア！お疲れ様でした！すごい！👏
+                </div>`;
+                document.getElementById('next-random-btn').disabled = true;
+                document.getElementById('next-random-btn').textContent = '終了！';
+                tsukubatanText.textContent = "30問チャレンジ、お疲れ様！これだけ練習すれば、本番もきっと大丈夫！自信持って！"
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * remainingRandomQuestions.length);
+            const q = remainingRandomQuestions[randomIndex];
+            
+            const area = document.getElementById('random-question-display-area');
+            area.innerHTML = `
+                <div class="question-card">
+                    <div class="question-title">${q.question}</div>
+                    <details>
+                        <summary>🤖 つくばたんの模範解答</summary>
+                        <div class="answer-content">${q.answer}</div>
+                    </details>
+                    <details>
+                        <summary>💡 つくばたんの解説</summary>
+                        <div class="answer-content">${q.comment}</div>
+                    </details>
+                </div>
+            `;
+            
+            remainingRandomQuestions.splice(randomIndex, 1);
+            
+            document.getElementById('random-counter').textContent = `${randomQuestions.length - remainingRandomQuestions.length} / ${randomQuestions.length}`;
+        }
+    </script>
+</body>
+</html>
